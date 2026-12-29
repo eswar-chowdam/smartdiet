@@ -1,6 +1,9 @@
+import json
+from pathlib import Path
 from models.models import db, Food
 
 COMMON_IMAGE = "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=80"
+IMAGES_JSON = Path(__file__).with_name("food_images.json")
 
 RECORDS = [
     ("Paneer", "Vegetarian", "Paneer 100 g", 265, 18.3, 1.2, 21.0, 0.0, "vegetarian", ["Milk"]),
@@ -80,6 +83,12 @@ def seed_foods():
         "https://images.unsplash.com/photo-1512621776951-a57141f2eefd",
         "https://images.unsplash.com/photo-1547592180-85f173990554",
     ]
+    matched_images = {}
+    if IMAGES_JSON.exists():
+        try:
+            matched_images = json.loads(IMAGES_JSON.read_text(encoding="utf-8"))
+        except Exception:
+            matched_images = {}
     added = 0
     for i, row in enumerate(RECORDS):
         name, category, serving, calories, protein, carbs, fat, fibre, dietary, allergens = row
@@ -99,7 +108,7 @@ def seed_foods():
                 dietary_type=dietary,
                 allergens=allergens,
                 description=f"Nutritious {name.lower()} prepared for a balanced diet.",
-                image=f"{images[i % len(images)]}?auto=format&fit=crop&w=900&q=80",
+                image=matched_images.get(name) or f"{images[i % len(images)]}?auto=format&fit=crop&w=900&q=80",
             )
         )
         added += 1

@@ -38,7 +38,8 @@ def create_app(test_config=None):
             raise RuntimeError("SECRET_KEY and JWT_SECRET_KEY must be configured in production.")
         app.config["SECRET_KEY"] = app.config["SECRET_KEY"] or "local-development-only-secret-key"
         app.config["JWT_SECRET_KEY"] = app.config["JWT_SECRET_KEY"] or "local-development-only-jwt-key"
-    os.makedirs(app.instance_path, exist_ok=True)
+    if not os.getenv("VERCEL"):
+        os.makedirs(app.instance_path, exist_ok=True)
     CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
     db.init_app(app)
     JWTManager(app)
