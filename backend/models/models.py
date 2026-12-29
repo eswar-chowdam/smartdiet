@@ -4,6 +4,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 db = SQLAlchemy()
 
+
 class User(db.Model):
     __tablename__ = "users"
     id = db.Column(db.Integer, primary_key=True)
@@ -24,6 +25,7 @@ class User(db.Model):
     def public(self):
         return {"id": self.id, "name": self.name, "email": self.email}
 
+
 class UserProfile(db.Model):
     __tablename__ = "user_profiles"
     id = db.Column(db.Integer, primary_key=True)
@@ -36,6 +38,7 @@ class UserProfile(db.Model):
     allergies = db.Column(db.JSON, default=list)
     dislikes = db.Column(db.JSON, default=list)
 
+
 class UserPreference(db.Model):
     __tablename__ = "user_preferences"
     id = db.Column(db.Integer, primary_key=True)
@@ -43,6 +46,7 @@ class UserPreference(db.Model):
     dietary_type = db.Column(db.String(30), default="Vegetarian")
     goal = db.Column(db.String(30), default="Maintenance")
     notifications = db.Column(db.Boolean, default=True)
+
 
 class NutritionTarget(db.Model):
     __tablename__ = "nutrition_targets"
@@ -59,9 +63,11 @@ class NutritionTarget(db.Model):
     tdee = db.Column(db.Float)
     status = db.Column(db.String(20), default="draft")
 
+
 class Food(db.Model):
     __tablename__ = "foods"
     id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True, index=True)
     name = db.Column(db.String(120), nullable=False)
     category = db.Column(db.String(50), nullable=False)
     image = db.Column(db.String(500))
@@ -75,13 +81,16 @@ class Food(db.Model):
     dietary_type = db.Column(db.String(30), nullable=False)
     allergens = db.Column(db.JSON, default=list)
 
+
 class DailyFoodSelection(db.Model):
     __tablename__ = "daily_food_selections"
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     food_id = db.Column(db.Integer, db.ForeignKey("foods.id"), nullable=False)
     quantity = db.Column(db.Float, default=1.0)
+    meal_slot = db.Column(db.String(30), default="Any")
     selected_date = db.Column(db.Date, default=date.today)
+
 
 class DietPlan(db.Model):
     __tablename__ = "diet_plans"
@@ -92,6 +101,7 @@ class DietPlan(db.Model):
     status = db.Column(db.String(20), default="pending")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+
 class DietPlanMeal(db.Model):
     __tablename__ = "diet_plan_meals"
     id = db.Column(db.Integer, primary_key=True)
@@ -99,6 +109,7 @@ class DietPlanMeal(db.Model):
     meal_name = db.Column(db.String(50), nullable=False)
     meal_time = db.Column(db.String(20))
     food_ids = db.Column(db.JSON, default=list)
+
 
 class FoodLog(db.Model):
     __tablename__ = "food_logs"
@@ -108,12 +119,33 @@ class FoodLog(db.Model):
     quantity = db.Column(db.Float, default=1.0)
     log_date = db.Column(db.Date, default=date.today)
 
+
 class WeightHistory(db.Model):
     __tablename__ = "weight_history"
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     weight = db.Column(db.Float, nullable=False)
     record_date = db.Column(db.Date, default=date.today)
+
+
+class WaterLog(db.Model):
+    __tablename__ = "water_logs"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    log_date = db.Column(db.Date, default=date.today, nullable=False)
+    amount_l = db.Column(db.Float, default=0.0, nullable=False)
+
+
+class GroceryItem(db.Model):
+    __tablename__ = "grocery_items"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    name = db.Column(db.String(120), nullable=False)
+    category = db.Column(db.String(50), default="Other")
+    quantity = db.Column(db.Float, default=1.0)
+    unit = db.Column(db.String(40), default="serving(s)")
+    checked = db.Column(db.Boolean, default=False)
+
 
 class ProgressRecord(db.Model):
     __tablename__ = "progress_records"
@@ -127,6 +159,7 @@ class ProgressRecord(db.Model):
     fibre = db.Column(db.Float, default=0)
     water = db.Column(db.Float, default=0)
 
+
 class DietFeedback(db.Model):
     __tablename__ = "diet_feedback"
     id = db.Column(db.Integer, primary_key=True)
@@ -135,6 +168,7 @@ class DietFeedback(db.Model):
     reason = db.Column(db.String(200))
     details = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
 
 class FlexibleMeal(db.Model):
     __tablename__ = "flexible_meals"
@@ -146,6 +180,7 @@ class FlexibleMeal(db.Model):
     food_id = db.Column(db.Integer, db.ForeignKey("foods.id"))
     quantity = db.Column(db.Float, default=1.0)
     calories = db.Column(db.Float, default=0)
+
 
 class SavedRecommendation(db.Model):
     __tablename__ = "saved_recommendations"

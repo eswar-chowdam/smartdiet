@@ -15,3 +15,6 @@ class Config:
         "http://localhost:5173,http://localhost:5174,http://localhost:5175,"
         "http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175",
     ).split(",")
+    PEXELS_API_KEY = os.getenv("PEXELS_API_KEY", "")
+    PIXABAY_API_KEY = os.getenv("PIXABAY_API_KEY", "")
+    UNSPLASH_ACCESS_KEY = os.getenv("UNSPLASH_ACCESS_KEY", "")
