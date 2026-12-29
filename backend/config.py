@@ -7,11 +7,20 @@ DEFAULT_SQLITE = (
     else "sqlite:///" + os.path.join(BASE_DIR, "instance", "smartdiet.db")
 )
 
+raw_db_url = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or DEFAULT_SQLITE
+if raw_db_url.startswith("postgres://"):
+    raw_db_url = raw_db_url.replace("postgres://", "postgresql://", 1)
+
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY")
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
-    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", DEFAULT_SQLITE)
+    SQLALCHEMY_DATABASE_URI = raw_db_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = (
+        {"pool_pre_ping": True, "pool_recycle": 300}
+        if raw_db_url.startswith("postgresql://")
+        else {}
+    )
     CORS_ORIGINS = os.getenv(
         "CORS_ORIGINS",
         "http://localhost:5173,http://localhost:5174,http://localhost:5175,"

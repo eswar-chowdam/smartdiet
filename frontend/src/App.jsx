@@ -46,13 +46,27 @@ function AuthProvider({ children }) {
     setToken(data.token);
     setUser(data.user);
   };
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem("smartdiet_token");
     localStorage.removeItem("smartdiet_user");
     axios.defaults.headers.common.Authorization = "";
     setToken(null);
     setUser(null);
-  };
+  }, []);
+  useEffect(() => {
+    const interceptor = axios.interceptors.response.use(
+      (res) => res,
+      (err) => {
+        const status = err?.response?.status;
+        const url = err?.config?.url || "";
+        if (status === 401 && !url.includes("/api/auth/login") && !url.includes("/api/auth/signup")) {
+          logout();
+        }
+        return Promise.reject(err);
+      }
+    );
+    return () => axios.interceptors.response.eject(interceptor);
+  }, [logout]);
   return <AuthContext.Provider value={{ token, user, login, logout }}>{children}</AuthContext.Provider>;
 }
 

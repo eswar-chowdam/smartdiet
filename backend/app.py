@@ -1,19 +1,21 @@
 import os
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_cors import CORS
-from flask_jwt_extended import JWTManager
+from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt_identity
 from dotenv import load_dotenv
 from sqlalchemy import inspect, text
 
 load_dotenv()
 from config import Config
-from models.models import db
+from models.models import db, User
 from routes.api import api
 from data.seed import seed_foods
 
 
 def _ensure_sqlite_columns():
     """Safely add newly introduced columns to existing SQLite databases."""
+    if not str(db.engine.url).startswith("sqlite"):
+        return
     inspector = inspect(db.engine)
     table_names = set(inspector.get_table_names())
     migrations = [
@@ -45,9 +47,25 @@ def create_app(test_config=None):
     JWTManager(app)
     app.register_blueprint(api)
 
+    @app.before_request
+    def guard_missing_user():
+        if request.method == "OPTIONS" or not request.path.startswith("/api/"):
+            return None
+        public_paths = {"/api/health", "/api/auth/login", "/api/auth/signup"}
+        if request.path in public_paths:
+            return None
+        try:
+            verify_jwt_in_request(optional=True)
+            identity = get_jwt_identity()
+            if identity is not None and db.session.get(User, int(identity)) is None:
+                return jsonify({"message": "Session expired or account not found. Please sign in again."}), 401
+        except Exception:
+            return None
+        return None
+
     @app.get("/api/health")
     def health():
-        return jsonify({"status": "ok"})
+        return jsonify({"status": "ok", "database": "postgres" if str(db.engine.url).startswith("postgresql") else "sqlite"})
 
     with app.app_context():
         db.create_all()
