@@ -4,7 +4,7 @@ import axios from "axios";
 import {
   Home, UserRound, Activity, UtensilsCrossed, CalendarDays, Scale,
   TrendingUp, Settings, LogOut, Menu, X, Search, Plus, Minus,
-  Trash2, Check, AlertCircle, HeartPulse, ChevronRight, Droplets,
+  Trash2, Check, AlertCircle, HeartPulse, ChevronLeft, ChevronRight, Droplets,
   ShoppingCart, MessageSquare, Download, ArrowLeftRight, Flame,
   Sparkles, Scale as WeightIcon, Utensils, CalendarCheck
 } from "lucide-react";
@@ -182,14 +182,64 @@ function Landing() {
 function AuthChoice() {
   const navigate = useNavigate();
   return (
-    <main className="auth-shell">
-      <div className="auth-aside"><Brand /><h2>Good health starts with a smart choice.</h2><p>Build a plan that understands your body, goals and preferences.</p></div>
-      <section className="auth-choice">
-        <span className="eyebrow">WELCOME TO SMARTDIET</span>
-        <h1>How would you like to begin?</h1>
-        <div className="choice-grid">
-          <button onClick={() => navigate("/register")}><span className="choice-icon"><Plus /></span><strong>Registration</strong><small>Create a new account</small><ChevronRight /></button>
-          <button onClick={() => navigate("/login")}><span className="choice-icon"><UserRound /></span><strong>Login</strong><small>Continue to your plan</small><ChevronRight /></button>
+    <main className="auth-shell auth-shell-v2">
+      <div className="auth-aside auth-aside-v2">
+        <button type="button" className="brand-home-btn" onClick={() => navigate("/")}>
+          <Brand />
+        </button>
+        <div className="auth-aside-body">
+          <span className="aside-chip"><Sparkles size={13} /> Linear Algebra Powered</span>
+          <h2>Good health starts with a smart choice.</h2>
+          <p>Build a plan that understands your body, goals, dietary rules, and preferences — all in one workspace.</p>
+          <ul className="aside-highlights">
+            <li><Check size={15} /><span>Personalized BMI, BMR &amp; macro targets</span></li>
+            <li><Check size={15} /><span>Cosine-similarity food matching &amp; smart swaps</span></li>
+            <li><Check size={15} /><span>7-day meal plans &amp; auto grocery lists</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <section className="auth-choice auth-choice-v2">
+        <div className="auth-choice-inner">
+          <button type="button" className="back-link-btn" onClick={() => navigate("/")}>
+            <ChevronLeft size={16} /> Back to home
+          </button>
+
+          <span className="welcome-pill"><Sparkles size={13} /> WELCOME TO SMARTDIET</span>
+          <h1>How would you like to begin?</h1>
+          <p className="choice-lead">Choose an option below to start planning smarter meals or jump back into your daily nutrition dashboard.</p>
+
+          <div className="choice-grid choice-grid-v2">
+            <button type="button" className="choice-card choice-card-primary" onClick={() => navigate("/register")}>
+              <div className="choice-card-top">
+                <span className="choice-icon choice-icon-amber"><Plus size={24} strokeWidth={2.5} /></span>
+                <span className="choice-tag tag-new">New here</span>
+              </div>
+              <div className="choice-card-copy">
+                <strong>Registration</strong>
+                <small>Create a new account to calculate your targets and get personalized plans.</small>
+              </div>
+              <span className="choice-cta">Create account <ChevronRight size={17} /></span>
+            </button>
+
+            <button type="button" className="choice-card" onClick={() => navigate("/login")}>
+              <div className="choice-card-top">
+                <span className="choice-icon choice-icon-olive"><UserRound size={22} /></span>
+                <span className="choice-tag">Returning</span>
+              </div>
+              <div className="choice-card-copy">
+                <strong>Login</strong>
+                <small>Continue to your plan, daily food log, grocery list, and progress charts.</small>
+              </div>
+              <span className="choice-cta">Sign in <ChevronRight size={17} /></span>
+            </button>
+          </div>
+
+          <div className="auth-trust-row">
+            <span><Check size={14} /> Free to use</span>
+            <span><Check size={14} /> JWT secured</span>
+            <span><Check size={14} /> Synced to cloud</span>
+          </div>
         </div>
       </section>
     </main>
